@@ -5,9 +5,9 @@ import java.util.ArrayList;
  * A puzzle written by Zach Blick
  * for Adventures in Algorithms
  * At Menlo School in Atherton, CA
- *
+ * <p>
  * Completed by: Amay Srinivasan
- * */
+ */
 
 public class SpellCheck {
 
@@ -15,65 +15,33 @@ public class SpellCheck {
     /**
      * checkWords finds all words in text that are not present in dictionary
      *
-     * @param text The list of all words in the text.
+     * @param text       The list of all words in the text.
      * @param dictionary The list of all accepted words.
      * @return String[] of all mispelled words in the order they appear in text. No duplicates.
      */
     public String[] checkWords(String[] text, String[] dictionary) {
-        // Store misplled words and track which mispelled words have been seen
-        ArrayList<String> misspelledWords = new ArrayList<>();
-        // Maintain order for binary search
-        ArrayList<String> seenMisspelled = new ArrayList<>();
-        // Loop through all words in text
-        for (String word:text) {
-            // Check if word is not in the dictionary
-            if (!binarySearch(dictionary,word)) {
-                // Check if we have already counted the word as misspelled
-                int index = binarySearchIndex(seenMisspelled , word);
-                // Otherwise, add it to the list
-                if (index < 0) {
-                    misspelledWords.add(word);
-                    // Insert at correct position
-                    seenMisspelled.add(-index-1, word);
+        // TST to store dictionary words
+        TST dictionaryTST = new TST();
+        // TST to store already misspell words
+        TST misspelledTST = new TST();
+        // Inserts dictionary words into TST
+        for (String word : dictionary) {
+            dictionaryTST.insert(word);
+        }
+        // Array of misspelled words
+        ArrayList<String> misspelled = new ArrayList<>();
+        // Checks each word in the text
+        for (String word : text) {
+            if (!dictionaryTST.lookup(word)) {
+                // If it isn't in the dictionary and hasn't been identified as misspelled, add it (prevent duplicates)
+                if (!misspelledTST.lookup(word)) {
+                    misspelled.add(word);
+                    misspelledTST.insert(word);
                 }
             }
         }
-        // to convert list of of words into an array
-        return misspelledWords.toArray(new String[0]);
+        // Converts teh list to an array to return
+        return misspelled.toArray(new String[0]);
     }
-    // To perform binary search on the dictionary
-    private boolean binarySearch (String[] arr, String target) {
-        int low = 0;
-        int high = arr.length - 1;
-        while (low <= high) {
-            int mid = low + (high - low) / 2;
-            int comp = arr[mid].compareTo(target);
-            if (comp == 0) {
-                return true;
-            } else if (comp < 0) {
-                low = mid + 1;
-            } else {
-                high = mid - 1;
-            }
 
-        }
-        return false;
-    }
-    // To perform binary search on the thing of misspeleld, words for optimization
-    private int binarySearchIndex(ArrayList<String> list, String target) {
-        int low = 0;
-        int high = list.size() - 1;
-        while (low <= high) {
-            int mid = low + (high - low) / 2;
-            int cmp = list.get(mid).compareTo(target);
-            if (cmp == 0) {
-                return mid;
-            } else if (cmp < 0) {
-                low = mid + 1;
-            } else {
-                high = mid - 1;
-            }
-        }
-        return -low - 1;
-    }
 }
